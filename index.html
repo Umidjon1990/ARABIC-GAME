@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bosqichli Arab Tili - O'yin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --gold:#C4A217;--dark-gold:#A08010;--sand:#F5E6C8;--cream:#FFFBF2;
+  --navy:#1A3A5C;--brown:#2C1810;--green:#27AE60;--red:#E74C3C;
+  --shadow:0 4px 20px rgba(0,0,0,0.15);--radius:16px;
+}
+body{font-family:'Nunito',sans-serif;background:var(--cream);color:var(--brown);min-height:100vh}
+.arabic{font-family:'Amiri',serif;direction:rtl;font-size:28px;line-height:1.6}
+.arabic-sm{font-family:'Amiri',serif;direction:rtl;font-size:20px}
+.arabic-lg{font-family:'Amiri',serif;direction:rtl;font-size:36px}
+.screen{display:none;min-height:100vh}
+.screen.active{display:block}
+
+/* ===== MAIN SCREEN ===== */
+#mainScreen{background:linear-gradient(135deg,#1A3A5C 0%,#2C1810 50%,#1A3A5C 100%)}
+.main-header{text-align:center;padding:40px 20px 20px}
+.main-title{font-size:2.5rem;font-weight:800;color:var(--gold);text-shadow:2px 2px 4px rgba(0,0,0,0.5)}
+.main-title .arabic-title{font-family:'Amiri',serif;font-size:2rem;direction:rtl;display:block;color:var(--sand);margin-top:5px}
+.main-subtitle{color:var(--sand);font-size:1rem;margin-top:10px;opacity:0.9}
+.progress-section{max-width:700px;margin:0 auto 30px;padding:0 20px}
+.progress-bar-wrap{background:rgba(255,255,255,0.2);border-radius:10px;height:12px;overflow:hidden;margin-top:8px}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--gold),#FFD700);border-radius:10px;transition:width 0.5s ease}
+.progress-text{color:var(--sand);font-size:0.9rem;margin-top:6px;text-align:center}
+.levels-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:700px;margin:0 auto;padding:0 20px 40px}
+@media(max-width:600px){.levels-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:400px){.levels-grid{grid-template-columns:repeat(2,1fr)}}
+.level-card{background:rgba(255,255,255,0.1);border:2px solid rgba(196,162,23,0.3);border-radius:var(--radius);padding:12px 8px;text-align:center;cursor:pointer;transition:all 0.3s ease;position:relative;backdrop-filter:blur(5px)}
+.level-card:hover:not(.locked){transform:translateY(-4px);border-color:var(--gold);background:rgba(196,162,23,0.2)}
+.level-card.locked{opacity:0.4;cursor:not-allowed}
+.level-card.completed{border-color:var(--gold);background:rgba(196,162,23,0.15)}
+.level-card.current{border-color:#FFD700;background:rgba(196,162,23,0.25);box-shadow:0 0 20px rgba(196,162,23,0.4)}
+.level-num{font-size:1.4rem;font-weight:800;color:var(--gold)}
+.level-name{font-size:0.65rem;color:var(--sand);margin-top:3px;line-height:1.3}
+.level-stars{margin-top:6px;font-size:14px}
+.level-lock{font-size:20px;margin-top:4px}
+
+/* ===== LEVEL SCREEN ===== */
+#levelScreen{background:var(--cream)}
+.level-header{background:linear-gradient(135deg,var(--navy),var(--brown));padding:20px;display:flex;align-items:center;gap:15px;position:sticky;top:0;z-index:100}
+.back-btn{background:rgba(255,255,255,0.2);border:none;color:white;font-size:1.2rem;padding:8px 14px;border-radius:10px;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:700;transition:background 0.2s}
+.back-btn:hover{background:rgba(255,255,255,0.35)}
+.level-header-info{flex:1}
+.level-header-title{color:white;font-size:1.1rem;font-weight:800}
+.level-header-sub{color:rgba(255,255,255,0.7);font-size:0.8rem;font-family:'Amiri',serif;direction:rtl}
+.phase-indicator{display:flex;gap:6px;padding:15px 20px;justify-content:center;background:white;border-bottom:1px solid rgba(0,0,0,0.08)}
+.phase-dot{width:10px;height:10px;border-radius:50%;background:#ddd;transition:background 0.3s}
+.phase-dot.active{background:var(--gold)}
+.phase-dot.done{background:var(--green)}
+.phase-label{font-size:0.75rem;color:#888;text-align:center;padding-bottom:4px}
+
+/* ===== VOCABULARY PHASE ===== */
+.phase-container{padding:20px;max-width:600px;margin:0 auto}
+.phase-title{font-size:1.4rem;font-weight:800;color:var(--navy);margin-bottom:6px}
+.phase-subtitle{color:#888;font-size:0.9rem;margin-bottom:20px}
+.vocab-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:20px}
+@media(max-width:400px){.vocab-grid{grid-template-columns:1fr}}
+.vocab-card{perspective:800px;height:110px;cursor:pointer}
+.vocab-card-inner{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform 0.5s ease}
+.vocab-card.flipped .vocab-card-inner{transform:rotateY(180deg)}
+.vocab-card-front,.vocab-card-back{position:absolute;width:100%;height:100%;backface-visibility:hidden;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px}
+.vocab-card-front{background:linear-gradient(135deg,var(--navy),#2A5080);color:white;border:2px solid rgba(196,162,23,0.4)}
+.vocab-card-back{background:linear-gradient(135deg,var(--gold),#E8C430);color:var(--brown);transform:rotateY(180deg);border:2px solid rgba(196,162,23,0.6)}
+.vocab-arabic{font-family:'Amiri',serif;font-size:26px;direction:rtl;font-weight:700}
+.vocab-hint{font-size:0.65rem;opacity:0.7;margin-top:4px}
+.vocab-uzbek{font-size:1.1rem;font-weight:800}
+.vocab-counter{text-align:center;color:#888;font-size:0.85rem;margin-bottom:10px}
+.btn-primary{display:block;width:100%;padding:16px;background:linear-gradient(135deg,var(--gold),var(--dark-gold));color:white;border:none;border-radius:var(--radius);font-size:1.1rem;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;transition:all 0.2s;box-shadow:var(--shadow)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 25px rgba(196,162,23,0.4)}
+.btn-secondary{display:block;width:100%;padding:14px;background:white;color:var(--navy);border:2px solid var(--navy);border-radius:var(--radius);font-size:1rem;font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif;transition:all 0.2s;margin-top:10px}
+.btn-secondary:hover{background:var(--navy);color:white}
+
+/* ===== GRAMMAR PHASE ===== */
+.grammar-card{background:white;border-radius:var(--radius);padding:20px;margin-bottom:16px;box-shadow:var(--shadow);border-left:4px solid var(--gold)}
+.grammar-title{font-size:1.1rem;font-weight:800;color:var(--navy);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.grammar-rule{margin-bottom:10px;padding:12px;background:var(--sand);border-radius:10px;line-height:1.7}
+.grammar-rule .rule-text{font-size:0.95rem;color:var(--brown)}
+.grammar-example{background:linear-gradient(135deg,rgba(26,58,92,0.08),rgba(196,162,23,0.08));border-radius:10px;padding:12px 15px;margin-top:8px;border:1px solid rgba(196,162,23,0.3)}
+.grammar-example .arabic-ex{font-family:'Amiri',serif;direction:rtl;font-size:22px;color:var(--navy);font-weight:700}
+.grammar-example .uzbek-ex{font-size:0.88rem;color:#555;margin-top:4px}
+.grammar-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:0.85rem}
+.grammar-table th{background:var(--navy);color:white;padding:8px;text-align:center}
+.grammar-table td{padding:8px;text-align:center;border:1px solid #ddd}
+.grammar-table tr:nth-child(even) td{background:#f8f8f8}
+.grammar-table .ar{font-family:'Amiri',serif;font-size:18px;direction:rtl}
+
+/* ===== QUIZ PHASE ===== */
+.quiz-progress{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.quiz-counter{font-weight:800;color:var(--navy)}
+.quiz-score-bar{flex:1;height:8px;background:#eee;border-radius:5px;margin:0 12px;overflow:hidden}
+.quiz-score-fill{height:100%;background:var(--green);border-radius:5px;transition:width 0.4s}
+.question-card{background:white;border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);margin-bottom:16px}
+.question-text{font-size:1.05rem;font-weight:700;color:var(--brown);line-height:1.5;margin-bottom:16px}
+.question-arabic{font-family:'Amiri',serif;direction:rtl;font-size:26px;color:var(--navy);margin-bottom:12px;text-align:center}
+.options-list{display:flex;flex-direction:column;gap:10px}
+.option-btn{background:#f8f8f8;border:2px solid #e0e0e0;border-radius:12px;padding:14px 16px;text-align:left;font-size:0.95rem;font-weight:600;cursor:pointer;font-family:'Nunito',sans-serif;color:var(--brown);transition:all 0.2s;display:flex;align-items:center;gap:10px}
+.option-btn:hover:not(.disabled){background:rgba(196,162,23,0.1);border-color:var(--gold)}
+.option-btn.correct{background:rgba(39,174,96,0.15);border-color:var(--green);color:var(--green)}
+.option-btn.wrong{background:rgba(231,76,60,0.12);border-color:var(--red);color:var(--red)}
+.option-btn.disabled{cursor:default}
+.option-letter{width:28px;height:28px;border-radius:50%;background:var(--navy);color:white;display:flex;align-items:center;justify-content:center;font-size:0.8rem;font-weight:800;flex-shrink:0}
+.option-btn.correct .option-letter{background:var(--green)}
+.option-btn.wrong .option-letter{background:var(--red)}
+.feedback-box{margin-top:12px;padding:12px 16px;border-radius:10px;font-size:0.9rem;font-weight:600}
+.feedback-box.correct{background:rgba(39,174,96,0.12);color:var(--green);border:1px solid rgba(39,174,96,0.3)}
+.feedback-box.wrong{background:rgba(231,76,60,0.1);color:var(--red);border:1px solid rgba(231,76,60,0.25)}
+
+/* ===== COMPLETE PHASE ===== */
+.complete-screen{text-align:center;padding:40px 20px;max-width:500px;margin:0 auto}
+.stars-display{font-size:60px;margin:20px 0;line-height:1}
+.complete-title{font-size:1.8rem;font-weight:800;color:var(--navy);margin-bottom:8px}
+.complete-score{font-size:1.1rem;color:#666;margin-bottom:24px}
+.complete-score span{font-weight:800;color:var(--gold);font-size:1.3rem}
+.achievement-badge{background:linear-gradient(135deg,var(--gold),var(--dark-gold));border-radius:var(--radius);padding:20px;margin-bottom:24px;color:white}
+.achievement-badge .badge-title{font-size:1.1rem;font-weight:800;margin-bottom:4px}
+.achievement-badge .badge-sub{font-size:0.85rem;opacity:0.85}
+.btn-group{display:flex;flex-direction:column;gap:12px}
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes starPop{0%{transform:scale(0) rotate(-180deg)}70%{transform:scale(1.2) rotate(10deg)}100%{transform:scale(1) rotate(0)}}
+.animate-in{animation:fadeIn 0.4s ease forwards}
+.star-anim{display:inline-block;animation:starPop 0.6s ease forwards}
+.star-anim:nth-child(2){animation-delay:0.2s}
+.star-anim:nth-child(3){animation-delay:0.4s}
+
+/* ===== TOAST ===== */
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:var(--navy);color:white;padding:12px 24px;border-radius:50px;font-weight:700;z-index:1000;opacity:0;transition:opacity 0.3s;pointer-events:none}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<!-- MAIN SCREEN -->
+<div id="mainScreen" class="screen active">
+  <div class="main-header">
+    <div class="main-title">
+      🌙 Bosqichli Arab Tili
+      <span class="arabic-title">تَعَلَّمِ الْعَرَبِيَّةَ</span>
+    </div>
+    <div class="main-subtitle">O'yin orqali arab tilini o'rgan! 20 ta dars → 20 ta level</div>
+  </div>
+  <div class="progress-section">
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="mainProgressBar" style="width:0%"></div></div>
+    <div class="progress-text" id="mainProgressText">0 / 20 dars yakunlandi</div>
+  </div>
+  <div class="levels-grid" id="levelsGrid"></div>
+</div>
+
+<!-- LEVEL SCREEN -->
+<div id="levelScreen" class="screen">
+  <div class="level-header">
+    <button class="back-btn" onclick="goMain()">← Orqaga</button>
+    <div class="level-header-info">
+      <div class="level-header-title" id="lvlTitle"></div>
+      <div class="level-header-sub" id="lvlTitleAr"></div>
+    </div>
+  </div>
+  <div style="background:white;padding:10px 20px;display:flex;align-items:center;justify-content:center;gap:8px;border-bottom:1px solid #eee">
+    <div class="phase-dot" id="pd1"></div>
+    <div class="phase-dot" id="pd2"></div>
+    <div class="phase-dot" id="pd3"></div>
+    <div class="phase-dot" id="pd4"></div>
+    <span style="font-size:0.78rem;color:#888;margin-left:6px" id="phaseLabelText"></span>
+  </div>
+  <div id="phaseContent"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// GAME DATA — 20 levels
+// ============================================================
+const LEVELS = [
+{
+  id:1, title:"Oila va Jins", titleAr:"الْعَائِلَةُ وَالْجِنْسُ", topic:"Erkak/Ayol jins, هَذَا/هَذِهِ",
+  vocab:[
+    {ar:"أَبٌ",uz:"Ota",hint:"ab"},
+    {ar:"أُمٌّ",uz:"Ona",hint:"umm"},
+    {ar:"أَخٌ",uz:"Aka / Uka",hint:"akh"},
+    {ar:"أُخْتٌ",uz:"Singil / Opa",hint:"ukht"},
+    {ar:"جَدٌّ",uz:"Bobo",hint:"jadd"},
+    {ar:"جَدَّةٌ",uz:"Buvi",hint:"jadda"},
+    {ar:"اِبْنٌ",uz:"O'g'il",hint:"ibn"},
+    {ar:"بِنْتٌ",uz:"Qiz",hint:"bint"},
+    {ar:"كَلْبٌ",uz:"It",hint:"kalb"},
+    {ar:"قِطَّةٌ",uz:"Mushuk",hint:"qitta"},
+  ],
+  grammar:{
+    title:"Jins va Ko'rsatish olmoshlari",
+    blocks:[
+      {
+        label:"مُذَكَّرٌ (Erkak jins) vs مُؤَنَّثٌ (Ayol jins)",
+        text:"Erkak jins: Ma'noviy erkak kishiga ishora qiluvchi so'z. Oxirida \"ta marbuta (ةٌ)\" bo'lmagan so'zlar.\nAyol jins: Ma'noviy ayol kishiga ishora qiluvchi so'z. Oxirida \"ta marbuta (ةٌ)\" bo'lgan so'zlar.",
+        examples:[
+          {ar:"رَجُلٌ — قِطَّةٌ",uz:"Erkak — Ayol jins namunalari"},
+        ]
+      },
+      {
+        label:"Ko'rsatish olmoshlari",
+        text:"هَذَا → Erkak jins, birlik uchun\nهَذِهِ → Ayol jins, birlik uchun\nهَؤُلَاءِ → Insonlar ko'plik uchun",
+        examples:[
+          {ar:"هَذَا كِتَابٌ",uz:"Bu kitob (erkak jins)"},
+          {ar:"هَذِهِ بِنْتٌ",uz:"Bu qiz (ayol jins)"},
+          {ar:"هَؤُلَاءِ طُلَّابٌ",uz:"Bular talabalar (ko'plik)"},
+        ]
+      }
+    ]
+  },
+  quiz:[
+    {q:"\"Bu kitob\" arabcha qanday?",qa:"هَذَا كِتَابٌ",opts:["هَذَا كِتَابٌ","هَذِهِ كِتَابٌ","هَؤُلَاءِ كِتَابٌ"],ans:0},
+    {q:"\"هَذِهِ\" qaysi jins uchun ishlatiladi?",opts:["Erkak jins","Ayol jins","Ko'plik uchun"],ans:1},
+    {q:"\"بِنْتٌ\" qaysi jinsga kiradi?",opts:["Erkak jins","Ayol jins","Ikkalasi ham"],ans:1},
+    {q:"\"هَؤُلَاءِ طُلَّابٌ\" ma'nosi nima?",opts:["Bu talaba","Bu talabalar","Bular talabalar"],ans:2},
+    {q:"\"أَبٌ\" so'zi qaysi jinsga kiradi?",opts:["Erkak jins","Ayol jins","Ko'plik"],ans:0},
+  ]
+},
+{
+  id:2, title:"Maktab", titleAr:"الْمَدْرَسَةُ", topic:"So'roq gap, مَا هَذَا؟",
+  vocab:[
+    {ar:"كِتَابٌ",uz:"Kitob"},{ar:"قَلَمٌ",uz:"Qalam"},{ar:"دَفْتَرٌ",uz:"Daftar"},
+    {ar:"كُرْسِيٌّ",uz:"Kursi"},{ar:"مَكْتَبٌ",uz:"Stol"},{ar:"مِسْطَرَةٌ",uz:"Chizg'ich"},
+    {ar:"حَقِيبَةٌ",uz:"Sumka"},{ar:"سَبُّورَةٌ",uz:"Doska"},{ar:"مِمْحَاةٌ",uz:"O'chirg'ich"},
+    {ar:"مِقْلَمَةٌ",uz:"Qalamdon"},
+  ],
+  grammar:{
+    title:"So'roq gap yasash",
+    blocks:[
+      {
+        label:"مَا هَذَا؟ (Bu nima? — erkak jins)",
+        text:"Faqat erkak jinsidagi so'zlarni so'rash uchun ishlatiladi.",
+        examples:[
+          {ar:"مَا هَذَا؟ هَذَا كِتَابٌ",uz:"Bu nima? Bu kitob."},
+          {ar:"مَا هَذَا؟ هَذَا قَلَمٌ",uz:"Bu nima? Bu qalam."},
+        ]
+      },
+      {
+        label:"مَا هَذِهِ؟ (Bu nima? — ayol jins)",
+        text:"Faqat ayol jinsidagi so'zlarni so'rash uchun.",
+        examples:[
+          {ar:"مَا هَذِهِ؟ هَذِهِ مِسْطَرَةٌ",uz:"Bu nima? Bu chizg'ich."},
+        ]
+      },
+      {
+        label:"أَهَذَا / أَهَذِهِ (Bu ...mi?)",
+        text:"Tasdiq: نَعَمْ، هَذَا... (Ha, bu...)\nRad: لَا، هَذَا... (Yo'q, bu...)",
+        examples:[
+          {ar:"أَهَذَا كِتَابٌ؟ نَعَمْ، هَذَا كِتَابٌ",uz:"Bu kitobmi? Ha, bu kitob."},
+          {ar:"أَهَذِهِ مِسْطَرَةٌ؟ لَا، هَذِهِ مِمْحَاةٌ",uz:"Bu chizg'ichmi? Yo'q, bu o'chirg'ich."},
+        ]
+      }
+    ]
+  },
+  quiz:[
+    {q:"\"Bu nima? (erkak jins)\" arabcha?",opts:["مَا هَذِهِ؟","مَا هَذَا؟","أَهَذِهِ؟"],ans:1},
+    {q:"\"هَذَا قَلَمٌ\" ma'nosi?",opts:["Bu daftar","Bu qalam","Bu kursi"],ans:1},
+    {q:"\"مِسْطَرَةٌ\" so'zining tarjimasi?",opts:["O'chirg'ich","Doska","Chizg'ich"],ans:2},
+    {q:"\"Bu sumkami?\" – tasdiq javobi qaysi?",opts:["لَا، هَذِهِ قَلَمٌ","نَعَمْ، هَذِهِ حَقِيبَةٌ","هَذَا حَقِيبَةٌ"],ans:1},
+    {q:"\"سَبُّورَةٌ\" arabcha so'zning ma'nosi?",opts:["Kursi","Doska","Stol"],ans:1},
+  ]
+},
+{
+  id:3, title:"O'zim haqimda", titleAr:"عَنْ نَفْسِي", topic:"Kishilik olmoshlari",
+  vocab:[
+    {ar:"اِسْمٌ",uz:"Ism"},{ar:"جِنْسِيَّةٌ",uz:"Millat"},{ar:"عُنْوَانٌ",uz:"Manzil"},
+    {ar:"طَبِيبٌ",uz:"Shifokor"},{ar:"مُهَنْدِسٌ",uz:"Muhandis"},{ar:"مُعَلِّمٌ",uz:"O'qituvchi (erkak)"},
+    {ar:"مُعَلِّمَةٌ",uz:"O'qituvchi (ayol)"},{ar:"تِلْمِيذٌ",uz:"O'quvchi (erkak)"},
+    {ar:"تِلْمِيذَةٌ",uz:"O'quvchi (ayol)"},{ar:"طَالِبٌ",uz:"Talaba"},
+  ],
+  grammar:{
+    title:"Kishilik olmoshlari",
+    blocks:[
+      {
+        label:"Arab tilida kishilik olmoshlari",
+        text:"أَنَا = Men\nأَنْتَ = Sen (erkak)\nأَنْتِ = Sen (ayol)\nهُوَ = U (erkak)\nهِيَ = U (ayol)\nنَحْنُ = Biz\nأَنْتُمْ = Sizlar\nهُمْ = Ular",
+        examples:[
+          {ar:"أَنَا مِنْ أُوزْبَكِسْتَانَ",uz:"Men O'zbekistondanman"},
+          {ar:"هِيَ مُعَلِّمَةٌ",uz:"U (ayol) o'qituvchi"},
+          {ar:"هُوَ طَبِيبٌ",uz:"U (erkak) shifokor"},
+        ]
+      }
+    ]
+  },
+  quiz:[
+    {q:"\"Men O'zbekistondanman\" arabcha?",opts:["أَنَا مِنْ أُوزْبَكِسْتَانَ","هُوَ مِنْ أُوزْبَكِسْتَانَ","أَنْتَ مِنْ أُوزْبَكِسْتَانَ"],ans:0},
+    {q:"\"U (ayol) o'qituvchi\" arabcha?",opts:["هُوَ مُعَلِّمٌ","هِيَ مُعَلِّمَةٌ","أَنَا مُعَلِّمٌ"],ans:1},
+    {q:"\"أَنْتَ\" olmoshi kimga ishlatiladi?",opts:["Men uchun","Erkak «sen» uchun","Ayol «sen» uchun"],ans:1},
+    {q:"\"طَبِيبٌ\" so'zining ma'nosi?",opts:["Muhandis","O'qituvchi","Shifokor"],ans:2},
+    {q:"\"نَحْنُ\" olmoshi ma'nosi?",opts:["Ular","Biz","Sizlar"],ans:1},
+  ]
+},
+{
+  id:4, title:"Kasblar", titleAr:"الْمِهَنُ", topic:"ذَلِكَ / تِلْكَ / أُولَئِكَ",
+  vocab:[
+    {ar:"مُحَامٍ",uz:"Advokat"},{ar:"طَبَّاخٌ",uz:"Oshpaz"},{ar:"رَسَّامٌ",uz:"Rassam"},
+    {ar:"مُحَاسِبٌ",uz:"Hisobchi"},{ar:"صَحَفِيٌّ",uz:"Jurnalist"},{ar:"شُرْطِيٌّ",uz:"Politsiyachi"},
+    {ar:"فَلَّاحٌ",uz:"Dehqon"},{ar:"نَادِلٌ",uz:"Ofitsiant"},{ar:"خَبَّازٌ",uz:"Nonvoy"},
+    {ar:"بَائِعٌ",uz:"Sotuvchi"},
+  ],
+  grammar:{
+    title:"Uzoqdagi ko'rsatish olmoshlari",
+    blocks:[
+      {
+        label:"ذَلِكَ / تِلْكَ / أُولَئِكَ",
+        text:"ذَلِكَ = U (erkak, uzoqda)\nتِلْكَ = U (ayol, uzoqda)\nأُولَئِكَ = Ular (uzoqda, ko'plik)",
+        examples:[
+          {ar:"مَنْ ذَلِكَ؟ ذَلِكَ مُعَلِّمٌ",uz:"U kim? U o'qituvchi."},
+          {ar:"مَنْ تِلْكَ؟ تِلْكَ طَالِبَةٌ",uz:"U kim? U talaba qiz."},
+          {ar:"مَنْ أُولَئِكَ؟ أُولَئِكَ أَطِبَّاءُ",uz:"Ular kimlar? Ular shifokorlar."},
+        ]
+      }
+    ]
+  },
+  quiz:[
+    {q:"\"U kim? (erkak, uzoqda)\" arabcha?",opts:["مَنْ هَذَا؟","مَنْ ذَلِكَ؟","مَنْ تِلْكَ؟"],ans:1},
+    {q:"\"تِلْكَ\" olmoshi qachon ishlatiladi?",opts:["Yaqindagi erkak","Uzoqdagi ayol","Ko'plik uchun"],ans:1},
+    {q:"\"طَبَّاخٌ\" so'zi ma'nosi?",opts:["Nonvoy","Oshpaz","Sotuvchi"],ans:1},
+    {q:"\"مَنْ أُولَئِكَ؟ أُولَئِكَ أَطِبَّاءُ\" tarjimasi?",opts:["U kim? U shifokor","Ular kimlar? Ular shifokorlar","Bu kimlar? Bular shifokorlar"],ans:1},
+    {q:"\"فَلَّاحٌ\" so'zining ma'nosi?",opts:["Ofitsiant","Jurnalist","Dehqon"],ans:2},
+  ]
+},
+{
+  id:5, title:"Transport", titleAr:"وَسَائِلُ النَّقْلِ", topic:"هَذَانِ / هَاتَانِ",
+  vocab:[
+    {ar:"سَيَّارَةٌ",uz:"Avtomobil"},{ar:"قِطَارٌ",uz:"Poyezd"},{ar:"طَائِرَةٌ",uz:"Samolyot"},
+    {ar:"حَافِلَةٌ",uz:"Avtobus"},{ar:"مِتْرُو",uz:"Metro"},{ar:"دَرَّاجَةٌ",uz:"Velosiped"},
+    {ar:"سَفِينَةٌ",uz:"Kema"},{ar:"هَلِيكُوبْتَرٌ",uz:"Vertolyot"},
+    {ar:"سَائِقٌ",uz:"Haydovchi"},{ar:"مُسَافِرٌ",uz:"Yo'lovchi"},
+  ],
+  grammar:{
+    title:"Ikkilik ko'rsatish olmoshlari",
+    blocks:[
+      {
+        label:"هَذَانِ / هَاتَانِ / هَؤُلَاءِ",
+        text:"هَذَانِ = Bu ikkita (erkak jins) — so'z oxiri ...انِ\nهَاتَانِ = Bu ikkita (ayol jins) — so'z oxiri ...تَانِ\nهَؤُلَاءِ = Bular (ko'plik insonlar)",
+        examples:[
+          {ar:"هَذَانِ كِتَابَانِ",uz:"Bu ikkita kitob (erkak jins)"},
+          {ar:"هَاتَانِ سَيَّارَتَانِ",uz:"Bu ikkita avtomobil (ayol jins)"},
+          {ar:"هَؤُلَاءِ مُعَلِّمُونَ",uz:"Bular o'qituvchilar"},
+        ]
+      }
+    ]
+  },
+  quiz:[
+    {q:"\"Bu ikkita kitob\" arabcha?",opts:["هَاتَانِ كِتَابَانِ","هَذَانِ كِتَابَانِ","هَؤُلَاءِ كِتَابَانِ"],ans:1},
+    {q:"\"هَاتَانِ\" olmoshi qaysi jins uchun?",opts:["Erkak jins","Ayol jins","Ko'plik"],ans:1},
+    {q:"\"طَائِرَةٌ\" so'zi ma'nosi?",opts:["Poyezd","Avtobus","Samolyot"],ans:2},
+    {q:"\"هَذَانِ قَلَمَانِ\" tarjimasi?",opts:["Bu ikkita qalam","Bu ikkita kitob","Bular qalamlar"],ans:0},
+    {q:"\"سَائِقٌ\" so'zining ma'nosi?",opts:["Yo'lovchi","Haydovchi","Muhandis"],ans:1},
+  ]
+},
+{
+  id:6, title:"Uy", titleAr:"الْبَيْتُ", topic:"Egalik olmoshlari",
+  vocab:[
+    {ar:"غُرْفَةٌ",uz:"Xona"},{ar:"مَطْبَخٌ",uz:"Oshxona"},{ar:"سَرِيرٌ",uz:"Karavot"},
+    {ar:"ثَلَّاجَةٌ",uz:"Muzlatgich"},{ar:"تِلْفَازٌ",uz:"Televizor"},{ar:"حَاسُوبٌ",uz:"Kompyuter"},
+    {ar:"مِصْبَاحٌ",uz:"Chiroq"},{ar:"خِزَانَةٌ",uz:"Shkaf"},
+    {ar:"غَسَّالَةٌ",uz:"Kir yuvgich"},{ar:"فُرْنٌ",uz:"Pech"},
+  ],
+  grammar:{
+    title:"Egalik olmoshlari",
+    blocks:[
+      {
+        label:"Egalik olmoshlari (My, Your, His...)",
+        text:"كِتَابِي = Mening kitobim\nكِتَابُكَ = Sening kitobing (erkak)\nكِتَابُكِ = Sening kitobing (ayol)\nكِتَابُهُ = Uning kitobi (erkak)\nكِتَابُهَا = Uning kitobi (ayol)\nكِتَابُنَا = Bizning kitobimiz",
+        examples:[
+          {ar:"بَيْتِي كَبِيرٌ",uz:"Mening uyim katta"},
+          {ar:"كِتَابُهُ جَدِيدٌ",uz:"Uning kitobi yangi"},
+          {ar:"بَيْتُنَا جَمِيلٌ",uz:"Bizning uyimiz chiroyli"},
+        ]
+      }
+    ]
+  },
+  quiz:[
+    {q:"\"Mening kitobim\" arabcha?",opts:["كِتَابُكَ","كِتَابِي","كِتَابُهُ"],ans:1},
+    {q:"\"ثَلَّاجَةٌ\" so'zining ma'nosi?",opts:["Televizor","Muzlatgich","Kompyuter"],ans:1},
+    {q:"\"كِتَابُهَا\" tarjimasi?",opts:["Uning kitobi (erkak)","Uning kitobi (ayol)","Sening kitobing"],ans:1},
+    {q:"\"Bizning uyimiz\" arabcha?",opts:["بَيْتُكُمْ","بَيْتِي","بَيْتُنَا"],ans:2},
+    {q:"\"تِلْفَازٌ\" so'zining ma'nosi?",opts:["Kompyuter","Televizor","Chiroq"],ans:1},
+  ]
+},
+{
+  id:7, title:"O'tgan zamon I", titleAr:"فِعْلُ الْمَاضِي ١", topic:"3-shaxs muzakkar (u, ular)",
+  vocab:[
+    {ar:"زَرَعَ",uz:"Ekdi"},{ar:"حَصَدَ",uz:"O'rdi"},{ar:"جَمَعَ",uz:"Yig'di"},
+    {ar:"نَظَّفَ",uz:"Tozaladi"},{ar:"حَفَرَ",uz:"Qazidi"},{ar:"كَتَبَ",uz:"Yozdi"},
+    {ar:"دَرَسَ",uz:"O'qidi"},{ar:"ذَهَبَ",uz:"Ketdi"},
+  ],
+  grammar:{
+    title:"O'tgan zamon — 3-shaxs erkak jins",
+    blocks:[
+      {
+        label:"هُوَ / هُمَا / هُمْ",
+        text:"هُوَ + فَعَلَ → Birlik (u)\nهُمَا + فَعَلَا → Ikkilik (ular ikkisi)\nهُمْ + فَعَلُوا → Ko'plik (ular)",
+        examples:[
+          {ar:"هُوَ كَتَبَ",uz:"U yozdi"},
+          {ar:"هُمَا كَتَبَا",uz:"Ular ikkisi yozdi"},
+          {ar:"هُمْ كَتَبُوا",uz:"Ular yozdilar"},
+        ]
+      }
+    ]
+  },
+  quiz:[
+    {q:"\"U (erkak) yozdi\" arabcha?",opts:["هُوَ يَكْتُبُ","هُوَ كَتَبَ","هُمَا كَتَبَا"],ans:1},
+    {q:"\"هُمْ كَتَبُوا\" tarjimasi?",opts:["Ular ikkisi yozdi","U yozdi","Ular yozdilar"],ans:2},
+    {q:"\"Ular ikkisi (erkak) ketdi\" arabcha?",opts:["هُوَ ذَهَبَ","هُمَا ذَهَبَا","هُمْ ذَهَبُوا"],ans:1},
+    {q:"\"هُمْ\" bilan o'tgan zamonda fe'l qanday tugaydi?",opts:["_َ","_َا","وا"],ans:2},
+    {q:"\"زَرَعَ\" so'zining ma'nosi?",opts:["O'rdi","Yig'di","Ekdi"],ans:2},
+  ]
+},
+{
+  id:8, title:"O'tgan zamon II", titleAr:"فِعْلُ الْمَاضِي ٢", topic:"3-shaxs muannas (u ayol, ular ayol)",
+  vocab:[
+    {ar:"لَعِبَ",uz:"O'ynadi"},{ar:"رَكَضَ",uz:"Yugurdi"},{ar:"قَفَزَ",uz:"Sakradi"},
+    {ar:"سَبَحَ",uz:"Suzdi"},{ar:"فَازَ",uz:"G'alaba qozondi"},{ar:"ضَرَبَ",uz:"Urdi"},
+    {ar:"شَاهَدَ",uz:"Tomosha qildi"},{ar:"وَصَلَ",uz:"Yetib keldi"},
+  ],
+  grammar:{
+    title:"O'tgan zamon — 3-shaxs ayol jins",
+    blocks:[
+      {
+        label:"هِيَ / هُمَا / هُنَّ",
+        text:"هِيَ + فَعَلَتْ → Birlik (u — ayol)\nهُمَا + فَعَلَتَا → Ikkilik (ular ikkisi — ayol)\nهُنَّ + فَعَلْنَ → Ko'plik (ular — ayol)",
+        examples:[
+          {ar:"هِيَ كَتَبَتْ",uz:"U (ayol) yozdi"},
+          {ar:"هُمَا كَتَبَتَا",uz:"Ular ikkisi (ayol) yozdi"},
+          {ar:"هُنَّ كَتَبْنَ",uz:"Ular (ayol) yozdilar"},
+        ]
+      }
+    ]
+  },
+  quiz:[
+    {q:"\"U (ayol) suzdi\" arabcha?",opts:["هِيَ سَبَحَ","هِيَ سَبَحَتْ","هُنَّ سَبَحْنَ"],ans:1},
+    {q:"\"هُنَّ\" bilan o'tgan zamonda fe'l qanday tugaydi?",opts:["تْ","تَا","نَ"],ans:2},
+    {q:"\"هُمَا كَتَبَتَا\" tarjimasi?",opts:["U (ayol) yozdi","Ular (ayol) ikkisi yozdi","Ular (ayol) yozdilar"],ans:1},
+    {q:"\"لَعِبَ\" so'zining ma'nosi?",opts:["Yugurdi","O'ynadi","Sakradi"],ans:1},
+    {q:"\"Ular (ayol) g'alaba qozondi\" arabcha?",opts:["هُنَّ فُزْنَ","هِيَ فَازَتْ","هُمَا فَازَتَا"],ans:0},
+  ]
+},
+{
+  id:9, title:"O'tgan zamon III", titleAr:"فِعْلُ الْمَاضِي ٣", topic:"2-shaxs muzakkar (sen, sizlar)",
+  vocab:[
+    {ar:"سَافَرَ",uz:"Safar qildi"},{ar:"حَجَزَ",uz:"Joy band qildi"},{ar:"رَكِبَ",uz:"Mindi"},
+    {ar:"زَارَ",uz:"Tashrif buyurdi"},{ar:"وَصَلَ",uz:"Yetib keldi"},
+    {ar:"فُنْدُقٌ",uz:"Mehmonxona"},{ar:"مَطَارٌ",uz:"Aeroporti"},{ar:"تَذْكِرَةٌ",uz:"Chipta"},
+  ],
+  grammar:{
+    title:"O'tgan zamon — 2-shaxs erkak jins",
+    blocks:[
+      {
+        label:"أَنْتَ / أَنْتُمَا / أَنْتُمْ",
+        text:"أَنْتَ + فَعَلْتَ → Sen (erkak)\nأَنْتُمَا + فَعَلْتُمَا → Sizlar ikkingiz\nأَنْتُمْ + فَعَلْتُمْ → Sizlar (erkaklar)",
+        examples:[
+          {ar:"أَنْتَ كَتَبْتَ",uz:"Sen yozding"},
+          {ar:"أَنْتُمَا كَتَبْتُمَا",uz:"Sizlar ikkingiz yozdingiz"},
+          {ar:"أَنْتُمْ كَتَبْتُمْ",uz:"Sizlar yozdingiz"},
+        ]
+      }
+    ]
+  },
+  quiz:[
+    {q:"\"Sen (erkak) yozding\" arabcha?",opts:["أَنْتَ يَكْتُبُ","أَنْتَ كَتَبْتَ","أَنْتُمْ كَتَبْتُمْ"],ans:1},
+    {q:"\"أَنْتُمَا\" bilan o'tgan zamonda fe'l qanday tugaydi?",opts:["تَ","تُمَا","تُمْ"],ans:1},
+    {q:"\"فُنْدُقٌ\" so'zining ma'nosi?",opts:["Aeroporti","Chipta","Mehmonxona"],ans:2},
+    {q:"\"أَنْتُمْ سَافَرْتُمْ\" tarjimasi?",opts:["Sen safar qilding","Sizlar safar qildingiz","Sizlar ikkingiz safar qildingiz"],ans:1},
+    {q:"\"Sizlar ikkingiz chipta band qildingiz\" arabcha?",opts:["أَنْتَ حَجَزْتَ","أَنْتُمَا حَجَزْتُمَا","أَنْتُمْ حَجَزْتُمْ"],ans:1},
+  ]
+},
+{
+  id:10, title:"O'tgan zamon IV", titleAr:"فِعْلُ الْمَاضِي ٤", topic:"2-shaxs muannas (sen ayol, sizlar ayol)",
+  vocab:[
+    {ar:"رَسَمَ",uz:"Rasm soldi"},{ar:"طَبَخَ",uz:"Taom tayyorladi"},{ar:"قَرَأَ",uz:"O'qidi"},
+    {ar:"شَاهَدَ",uz:"Tomosha qildi"},{ar:"كَتَبَ",uz:"Yozdi"},
+    {ar:"لَوْحَةٌ",uz:"Rasm/Surat"},{ar:"مُوسِيقَى",uz:"Musiqa"},{ar:"فِيلْمٌ",uz:"Film"},
+  ],
+  grammar:{
+    title:"O'tgan zamon — 2-shaxs ayol jins",
+    blocks:[
+      {
+        label:"أَنْتِ / أَنْتُمَا / أَنْتُنَّ",
+        text:"أَنْتِ + فَعَلْتِ → Sen (ayol)\nأَنْتُمَا + فَعَلْتُمَا → Sizlar ikkingiz\nأَنْتُنَّ + فَعَلْتُنَّ → Sizlar (ayollar)",
+        examples:[
+          {ar:"أَنْتِ كَتَبْتِ",uz:"Sen (ayol) yozding"},
+          {ar:"أَنْتُنَّ كَتَبْتُنَّ",uz:"Sizlar (ayollar) yozdingiz"},
+        ]
+      }
+    ]
+  },
+  quiz:[
+    {q:"\"Sen (ayol) yozding\" arabcha?",opts:["أَنْتَ كَتَبْتَ","أَنْتِ كَتَبْتِ","أَنْتُنَّ كَتَبْتُنَّ"],ans:1},
+    {q:"\"أَنْتُنَّ\" bilan o'tgan zamonda fe'l tugashi?",opts:["تِ","تُمَا","تُنَّ"],ans:2},
+    {q:"\"رَسَمَ\" so'zining ma'nosi?",opts:["Yozdi","O'qidi","Rasm soldi"],ans:2},
+    {q:"\"أَنْتِ طَبَخْتِ\" tarjimasi?",opts:["Sen (erkak) taom tayyorlading","Sen (ayol) taom tayyorlading","U (ayol) taom tayyorladi"],ans:1},
+    {q:"\"Sizlar (ayollar) tomosha qildingiz\" arabcha?",opts:["أَنْتُنَّ شَاهَدْتُنَّ","هُنَّ شَاهَدْنَ","أَنْتِ شَاهَدْتِ"],ans:0},
+  ]
+},
+{
+  id:11, title:"O'tgan zamon V", titleAr:"فِعْلُ الْمَاضِي ٥", topic:"1-shaxs (men, biz)",
+  vocab:[
+    {ar:"مَطَرٌ",uz:"Yomg'ir"},{ar:"ثَلْجٌ",uz:"Qor"},{ar:"رِيحٌ",uz:"Shamol"},
+    {ar:"شَمْسٌ",uz:"Quyosh"},{ar:"سَحَابٌ",uz:"Bulut"},{ar:"حَرَارَةٌ",uz:"Issiqlik"},
+    {ar:"بَرْدٌ",uz:"Sovuq"},{ar:"طَقْسٌ",uz:"Ob-havo"},
+  ],
+  grammar:{
+    title:"O'tgan zamon — 1-shaxs",
+    blocks:[
+      {
+        label:"أَنَا / نَحْنُ",
+        text:"أَنَا + فَعَلْتُ → Men\nنَحْنُ + فَعَلْنَا → Biz",
+        examples:[
+          {ar:"أَنَا كَتَبْتُ",uz:"Men yozdim"},
+          {ar:"نَحْنُ كَتَبْنَا",uz:"Biz yozdik"},
+          {ar:"أَنَا ذَهَبْتُ",uz:"Men ketdim"},
+          {ar:"نَحْنُ لَعِبْنَا",uz:"Biz o'ynadik"},
+        ]
+      }
+    ]
+  },
+  quiz:[
+    {q:"\"Men yozdim\" arabcha?",opts:["أَنَا كَتَبْتُ","نَحْنُ كَتَبْنَا","هُوَ كَتَبَ"],ans:0},
+    {q:"\"نَحْنُ\" bilan o'tgan zamonda fe'l qanday tugaydi?",opts:["تُ","نَا","وا"],ans:1},
+    {q:"\"ثَلْجٌ\" so'zining ma'nosi?",opts:["Yomg'ir","Qor","Shamol"],ans:1},
+    {q:"\"أَنَا ذَهَبْتُ\" tarjimasi?",opts:["U ketdi","Men ketdim","Biz ketdik"],ans:1},
+    {q:"\"Biz o'ynadik\" arabcha?",opts:["أَنَا لَعِبْتُ","نَحْنُ لَعِبْنَا","هُمْ لَعِبُوا"],ans:1},
+  ]
+},
+{
+  id:12, title:"Hozirgi zamon I", titleAr:"فِعْلُ الْمُضَارِعِ ١", topic:"3-shaxs muzakkar (u, ular)",
+  vocab:[
+    {ar:"يَكْتُبُ",uz:"Yozmoqda"},{ar:"يَقْرَأُ",uz:"O'qimoqda"},{ar:"يَدْرُسُ",uz:"O'rganmoqda"},
+    {ar:"يَفْهَمُ",uz:"Tushunmoqda"},{ar:"يَذْهَبُ",uz:"Ketmoqda"},{ar:"يَلْعَبُ",uz:"O'ynamoqda"},
+    {ar:"يَفْتَحُ",uz:"Ochmoqda"},{ar:"يَرْكُضُ",uz:"Yugurmoqda"},
+  ],
+  grammar:{
+    title:"Hozirgi zamon — 3-shaxs erkak jins",
+    blocks:[
+      {
+        label:"هُوَ / هُمَا / هُمْ",
+        text:"هُوَ + يَفْعَلُ → Birlik (fe'l boshida يَـ)\nهُمَا + يَفْعَلَانِ → Ikkilik (oxiri ...انِ)\nهُمْ + يَفْعَلُونَ → Ko'plik (oxiri ...ونَ)",
+        examples:[
+          {ar:"هُوَ يَكْتُبُ",uz:"U yozmoqda"},
+          {ar:"هُمَا يَكْتُبَانِ",uz:"Ular ikkisi yozmoqda"},
+          {ar:"هُمْ يَكْتُبُونَ",uz:"Ular yozmoqdalar"},
+        ]
+      }
+    ]
+  },
+  quiz:[
+    {q:"\"U (erkak) yozmoqda\" arabcha?",opts:["هُوَ كَتَبَ","هُوَ يَكْتُبُ","هُمْ يَكْتُبُونَ"],ans:1},
+    {q:"\"هُمْ\" bilan hozirgi zamonda fe'l qanday tugaydi?",opts:["يَـ","يَـ...انِ","يَـ...ونَ"],ans:2},
+    {q:"\"هُمَا يَذْهَبَانِ\" tarjimasi?",opts:["U ketmoqda","Ular ikkisi ketmoqda","Ular ketmoqdalar"],ans:1},
+    {q:"\"يَفْهَمُ\" so'zining ma'nosi?",opts:["Yozmoqda","O'qimoqda","Tushunmoqda"],ans:2},
+    {q:"\"Ular (erkak) o'ynamoqdalar\" arabcha?",opts:["هُوَ يَلْعَبُ","هُمَا يَلْعَبَانِ","هُمْ يَلْعَبُونَ"],ans:2},
+  ]
+},
+{
+  id:13, title:"Hozirgi zamon II", titleAr:"فِعْلُ الْمُضَارِعِ ٢", topic:"3-shaxs muannas (u ayol, ular ayol)",
+  vocab:[
+    {ar:"شَجَرَةٌ",uz:"Daraxt"},{ar:"زَهْرَةٌ",uz:"Gul"},{ar:"نَهْرٌ",uz:"Daryo"},
+    {ar:"جَبَلٌ",uz:"Tog'"},{ar:"حَدِيقَةٌ",uz:"Bog'"},{ar:"صَحْرَاءُ",uz:"Cho'l"},
+    {ar:"غَابَةٌ",uz:"O'rmon"},{ar:"بَحِيرَةٌ",uz:"Ko'l"},
+  ],
+  grammar:{
+    title:"Hozirgi zamon — 3-shaxs ayol jins",
+    blocks:[
+      {
+        label:"هِيَ / هُمَا / هُنَّ",
+        text:"هِيَ + تَفْعَلُ → Birlik (fe'l boshida تَـ)\nهُمَا + تَفْعَلَانِ → Ikkilik (oxiri ...انِ)\nهُنَّ + يَفْعَلْنَ → Ko'plik (oxiri ...نَ)",
+        examples:[
+          {ar:"هِيَ تَكْتُبُ",uz:"U (ayol) yozmoqda"},
+          {ar:"هُمَا تَذْهَبَانِ",uz:"Ular ikkisi (ayol) ketmoqda"},
+          {ar:"هُنَّ يَكْتُبْنَ",uz:"Ular (ayol) yozmoqdalar"},
+        ]
+      }
+    ]
+  },
+  quiz:[
+    {q:"\"U (ayol) yozmoqda\" arabcha?",opts:["هِيَ كَتَبَتْ","هِيَ تَكْتُبُ","هُنَّ يَكْتُبْنَ"],ans:1},
+    {q:"\"هُنَّ\" bilan hozirgi zamonda fe'l qanday tugaydi?",opts:["تَـ","تَـ...انِ","يَـ...نَ"],ans:2},
+    {q:"\"شَجَرَةٌ\" so'zining ma'nosi?",opts:["Gul","Daraxt","Bog'"],ans:1},
+    {q:"\"هُمَا تَذْهَبَانِ إِلَى الْجَبَلِ\" tarjimasi?",opts:["U (ayol) tog'ga ketmoqda","Ular (ayol) ikkisi tog'ga ketmoqda","Ular (ayol) tog'ga ketmoqdalar"],ans:1},
+    {q:"\"Ular (ayol) gul ekyapdilar\" arabcha?",opts:["هِيَ تَزْرَعُ الزَّهْرَةَ","هُنَّ يَزْرَعْنَ الزَّهْرَةَ","هُمَا تَزْرَعَانِ الزَّهْرَةَ"],ans:1},
+  ]
+},
+{
+  id:14, title:"Hozirgi zamon III", titleAr:"فِعْلُ الْمُضَارِعِ ٣", topic:"2-shaxs muzakkar (sen erkak, sizlar)",
+  vocab:[
+    {ar:"يَسْبَحُ",uz:"Suzmoqda"},{ar:"يَجْلِسُ",uz:"O'tirmoqda"},{ar:"يَمْشِي",uz:"Yurimoqda"},
+    {ar:"يَأْكُلُ",uz:"Yemoqda"},{ar:"يَشْرَبُ",uz:"Ichmoqda"},{ar:"يَضْحَكُ",uz:"Kulmoqda"},
+    {ar:"يَسْمَعُ",uz:"Eshitmoqda"},{ar:"يَعْلَمُ",uz:"Bilmoqda"},
+  ],
+  grammar:{
+    title:"Hozirgi zamon — 2-shaxs erkak jins",
+    blocks:[
+      {
+        label:"أَنْتَ / أَنْتُمَا / أَنْتُمْ",
+        text:"أَنْتَ + تَفْعَلُ → Sen (erkak)\nأَنْتُمَا + تَفْعَلَانِ → Sizlar ikkingiz\nأَنْتُمْ + تَفْعَلُونَ → Sizlar (erkaklar)",
+        examples:[
+          {ar:"أَنْتَ تَكْتُبُ",uz:"Sen yozmoqda"},
+          {ar:"أَنْتُمَا تَسْبَحَانِ",uz:"Sizlar ikkingiz suzyapsizlar"},
+          {ar:"أَنْتُمْ تَضْحَكُونَ",uz:"Sizlar kulyapsizlar"},
+        ]
+      }
+    ]
+  },
+  quiz:[
+    {q:"\"Sen (erkak) yozmoqda\" arabcha?",opts:["أَنْتَ كَتَبْتَ","أَنْتَ تَكْتُبُ","أَنْتُمْ تَكْتُبُونَ"],ans:1},
+    {q:"\"أَنْتُمْ\" bilan hozirgi zamonda fe'l tugashi?",opts:["تَـ","تَـ...انِ","تَـ...ونَ"],ans:2},
+    {q:"\"يَمْشِي\" so'zining ma'nosi?",opts:["Suzmoqda","Yurimoqda","O'tirmoqda"],ans:1},
+    {q:"\"أَنْتُمَا تَسْبَحَانِ\" tarjimasi?",opts:["Sen suzyapsan","Sizlar ikkingiz suzyapsizlar","Sizlar suzyapsizlar"],ans:1},
+    {q:"\"Sizlar (erkak) kulyapsizlar\" arabcha?",opts:["أَنْتَ تَضْحَكُ","أَنْتُمَا تَضْحَكَانِ","أَنْتُمْ تَضْحَكُونَ"],ans:2},
+  ]
+},
+{
+  id:15, title:"Hozirgi zamon IV", titleAr:"فِعْلُ الْمُضَارِعِ ٤", topic:"2-shaxs muannas (sen ayol, sizlar ayol)",
+  vocab:[
+    {ar:"مُسْتَشْفًى",uz:"Shifoxona"},{ar:"طَبِيبٌ",uz:"Shifokor"},{ar:"مَرِيضٌ",uz:"Bemor"},
+    {ar:"دَوَاءٌ",uz:"Dori"},{ar:"صَيْدَلِيَّةٌ",uz:"Dorixona"},{ar:"مُمَرِّضَةٌ",uz:"Hamshira"},
+    {ar:"حُقْنَةٌ",uz:"Ukol"},{ar:"حُمَّى",uz:"Isitma"},
+  ],
+  grammar:{
+    title:"Hozirgi zamon — 2-shaxs ayol jins",
+    blocks:[
+      {
+        label:"أَنْتِ / أَنْتُمَا / أَنْتُنَّ",
+        text:"أَنْتِ + تَفْعَلِينَ → Sen (ayol) — oxiri ...ينَ\nأَنْتُمَا + تَفْعَلَانِ → Sizlar ikkingiz\nأَنْتُنَّ + تَفْعَلْنَ → Sizlar (ayollar) — oxiri ...نَ",
+        examples:[
+          {ar:"أَنْتِ تَكْتُبِينَ",uz:"Sen (ayol) yozmoqda"},
+          {ar:"أَنْتُنَّ تَذْهَبْنَ",uz:"Sizlar (ayollar) ketmoqda"},
+        ]
+      }
+    ]
+  },
+  quiz:[
+    {q:"\"Sen (ayol) yozmoqda\" arabcha?",opts:["أَنْتَ تَكْتُبُ","أَنْتِ تَكْتُبِينَ","أَنْتُنَّ تَكْتُبْنَ"],ans:1},
+    {q:"\"أَنْتُنَّ\" bilan hozirgi zamonda fe'l tugashi?",opts:["تِينَ","تَانِ","تَـ...نَ"],ans:2},
+    {q:"\"مُسْتَشْفًى\" so'zining ma'nosi?",opts:["Dorixona","Shifoxona","Maktab"],ans:1},
+    {q:"\"أَنْتِ تَذْهَبِينَ إِلَى الصَّيْدَلِيَّةِ\" tarjimasi?",opts:["U dorixonaga ketmoqda","Sen (ayol) dorixonaga ketmoqda","Siz dorixonaga ketyapsiz"],ans:1},
+    {q:"\"Sizlar (ayollar) shifoxonaga ketmoqda\" arabcha?",opts:["أَنْتِ تَذْهَبِينَ إِلَى الْمُسْتَشْفَى","أَنْتُنَّ تَذْهَبْنَ إِلَى الْمُسْتَشْفَى","هُنَّ يَذْهَبْنَ إِلَى الْمُسْتَشْفَى"],ans:1},
+  ]
+},
+{
+  id:16, title:"Hozirgi zamon V", titleAr:"فِعْلُ الْمُضَارِعِ ٥", topic:"1-shaxs (men, biz)",
+  vocab:[
+    {ar:"رَبِيعٌ",uz:"Bahor"},{ar:"صَيْفٌ",uz:"Yoz"},{ar:"خَرِيفٌ",uz:"Kuz"},
+    {ar:"شِتَاءٌ",uz:"Qish"},{ar:"أَزْهَارٌ",uz:"Gullar"},{ar:"ثُلُوجٌ",uz:"Qorlar"},
+    {ar:"رِيَاحٌ",uz:"Shamollar"},{ar:"أَوْرَاقٌ",uz:"Barglar"},
+  ],
+  grammar:{
+    title:"Hozirgi zamon — 1-shaxs",
+    blocks:[
+      {
+        label:"أَنَا / نَحْنُ",
+        text:"أَنَا + أَفْعَلُ → Men (fe'l boshida أَـ)\nنَحْنُ + نَفْعَلُ → Biz (fe'l boshida نَـ)",
+        examples:[
+          {ar:"أَنَا أَكْتُبُ",uz:"Men yozmoqda"},
+          {ar:"نَحْنُ نَذْهَبُ",uz:"Biz ketmoqda"},
+          {ar:"أَنَا أَلْعَبُ",uz:"Men o'ynamoqda"},
+          {ar:"نَحْنُ نَسْبَحُ",uz:"Biz suzmoqda"},
+        ]
+      }
+    ]
+  },
+  quiz:[
+    {q:"\"Men yozmoqda\" arabcha?",opts:["أَنَا كَتَبْتُ","أَنَا أَكْتُبُ","نَحْنُ نَكْتُبُ"],ans:1},
+    {q:"\"نَحْنُ\" bilan hozirgi zamonda fe'l boshlanishi?",opts:["أَـ","يَـ","نَـ"],ans:2},
+    {q:"\"خَرِيفٌ\" so'zining ma'nosi?",opts:["Bahor","Yoz","Kuz"],ans:2},
+    {q:"\"أَنَا أَذْهَبُ إِلَى الْمَدْرَسَةِ\" tarjimasi?",opts:["Men maktabga ketdim","Men maktabga ketmoqda","U maktabga ketmoqda"],ans:1},
+    {q:"\"Biz o'ynamoqda\" arabcha?",opts:["أَنَا أَلْعَبُ","نَحْنُ نَلْعَبُ","هُمْ يَلْعَبُونَ"],ans:1},
+  ]
+},
+{
+  id:17, title:"O'tgan zamon to'liq", titleAr:"تَصْرِيفُ الْمَاضِي", topic:"Barcha shaxslar",
+  vocab:[
+    {ar:"كَتَبَ",uz:"Yozdi"},{ar:"نَشَرَ",uz:"Nashr qildi"},{ar:"بَحَثَ",uz:"Qidirdi"},
+    {ar:"طَبَعَ",uz:"Chop etdi"},{ar:"حَفِظَ",uz:"Yod oldi"},
+    {ar:"حَاسُوبٌ",uz:"Kompyuter"},{ar:"إِنْتَرْنِتٌ",uz:"Internet"},{ar:"طَابِعَةٌ",uz:"Printer"},
+  ],
+  grammar:{
+    title:"O'tgan zamon — To'liq tuslanish (ضَرَبَ)",
+    blocks:[
+      {
+        label:"3-shaxs",
+        text:"هُوَ ضَرَبَ / هُمَا ضَرَبَا / هُمْ ضَرَبُوا\nهِيَ ضَرَبَتْ / هُمَا ضَرَبَتَا / هُنَّ ضَرَبْنَ",
+        examples:[
+          {ar:"هُوَ ضَرَبَ — هُمَا ضَرَبَا — هُمْ ضَرَبُوا",uz:"U urdi — Ular ikkisi urdi — Ular urdilar (erkak)"},
+          {ar:"هِيَ ضَرَبَتْ — هُنَّ ضَرَبْنَ",uz:"U (ayol) urdi — Ular (ayol) urdilar"},
+        ]
+      },
+      {
+        label:"2-shaxs",
+        text:"أَنْتَ ضَرَبْتَ / أَنْتُمَا ضَرَبْتُمَا / أَنْتُمْ ضَرَبْتُمْ\nأَنْتِ ضَرَبْتِ / أَنْتُنَّ ضَرَبْتُنَّ",
+        examples:[
+          {ar:"أَنْتَ ضَرَبْتَ / أَنْتِ ضَرَبْتِ",uz:"Sen urdingiz (erkak/ayol)"},
+        ]
+      },
+      {
+        label:"1-shaxs",
+        text:"أَنَا ضَرَبْتُ / نَحْنُ ضَرَبْنَا",
+        examples:[
+          {ar:"أَنَا ضَرَبْتُ — نَحْنُ ضَرَبْنَا",uz:"Men urdim — Biz urdik"},
+        ]
+      }
+    ]
+  },
+  quiz:[
+    {q:"\"Men chop etdim\" arabcha?",opts:["أَنَا طَبَعْتُ","نَحْنُ طَبَعْنَا","هُوَ طَبَعَ"],ans:0},
+    {q:"\"هُنَّ نَشَرْنَ\" tarjimasi?",opts:["U (ayol) nashr qildi","Ular (ayol) nashr qildilar","Biz nashr qildik"],ans:1},
+    {q:"\"Sizlar ikkingiz (erkak) yod oldingiz\" arabcha?",opts:["أَنْتَ حَفِظْتَ","أَنْتُمَا حَفِظْتُمَا","أَنْتُمْ حَفِظْتُمْ"],ans:1},
+    {q:"\"إِنْتَرْنِتٌ\" so'zining ma'nosi?",opts:["Kompyuter","Printer","Internet"],ans:2},
+    {q:"\"أَنْتُنَّ بَحَثْتُنَّ\" tarjimasi?",opts:["Sizlar (erkak) qidirdingiz","Sizlar (ayol) qidirdingiz","Ular (ayol) qidirishdi"],ans:1},
+  ]
+},
+{
+  id:18, title:"Hozirgi zamon to'liq", titleAr:"تَصْرِيفُ الْمُضَارِعِ", topic:"Barcha shaxslar",
+  vocab:[
+    {ar:"يَقْرَأُ",uz:"O'qimoqda"},{ar:"يَكْتُبُ",uz:"Yozmoqda"},{ar:"يَفْهَمُ",uz:"Tushunmoqda"},
+    {ar:"يُتَرْجِمُ",uz:"Tarjima qilmoqda"},{ar:"يَحْفَظُ",uz:"Yod olmoqda"},
+    {ar:"مُفْرَدَاتٌ",uz:"So'z boyligi"},{ar:"نَحْوٌ",uz:"Grammatika"},{ar:"دَرْسٌ",uz:"Dars"},
+  ],
+  grammar:{
+    title:"Hozirgi zamon — To'liq tuslanish (يَضْرِبُ)",
+    blocks:[
+      {
+        label:"3-shaxs",
+        text:"هُوَ يَضْرِبُ / هُمَا يَضْرِبَانِ / هُمْ يَضْرِبُونَ\nهِيَ تَضْرِبُ / هُمَا تَضْرِبَانِ / هُنَّ يَضْرِبْنَ",
+        examples:[
+          {ar:"هُوَ يَضْرِبُ — هُمَا يَضْرِبَانِ — هُمْ يَضْرِبُونَ",uz:"U uradi — Ular ikkisi uradi — Ular uradilar (erkak)"},
+        ]
+      },
+      {
+        label:"2-shaxs",
+        text:"أَنْتَ تَضْرِبُ / أَنْتُمَا تَضْرِبَانِ / أَنْتُمْ تَضْرِبُونَ\nأَنْتِ تَضْرِبِينَ / أَنْتُنَّ تَضْرِبْنَ",
+        examples:[
+          {ar:"أَنْتَ تَضْرِبُ / أَنْتِ تَضْرِبِينَ",uz:"Sen urasan (erkak/ayol)"},
+        ]
+      },
+      {
+        label:"1-shaxs",
+        text:"أَنَا أَضْرِبُ / نَحْنُ نَضْرِبُ",
+        examples:[
+          {ar:"أَنَا أَضْرِبُ — نَحْنُ نَضْرِبُ",uz:"Men uraman — Biz uramiz"},
+        ]
+      }
+    ]
+  },
+  quiz:[
+    {q:"\"Biz tarjima qilmoqdamiz\" arabcha?",opts:["أَنَا أُتَرْجِمُ","نَحْنُ نُتَرْجِمُ","هُمْ يُتَرْجِمُونَ"],ans:1},
+    {q:"\"أَنْتِ تَقْرَئِينَ\" tarjimasi?",opts:["Sen (erkak) o'qimoqda","Sen (ayol) o'qimoqda","U (ayol) o'qimoqda"],ans:1},
+    {q:"\"Sen (erkak) yozmoqda\" arabcha?",opts:["هُوَ يَكْتُبُ","أَنْتَ تَكْتُبُ","أَنَا أَكْتُبُ"],ans:1},
+    {q:"\"مُفْرَدَاتٌ\" so'zining ma'nosi?",opts:["Grammatika","So'z boyligi","Dars"],ans:1},
+    {q:"\"هُمَا تَفْهَمَانِ\" — \"هُمَا\" bu yerda kimni bildiradi?",opts:["Ikki erkak","Ikki ayol","Ko'plik"],ans:1},
+  ]
+},
+{
+  id:19, title:"Shahar", titleAr:"الْمَدِينَةُ", topic:"Shahar hayoti, aralash zamon",
+  vocab:[
+    {ar:"مَدِينَةٌ",uz:"Shahar"},{ar:"شَارِعٌ",uz:"Ko'cha"},{ar:"سُوقٌ",uz:"Bozor"},
+    {ar:"جِسْرٌ",uz:"Ko'prik"},{ar:"مَبْنًى",uz:"Bino"},{ar:"حَيٌّ",uz:"Mahalla"},
+    {ar:"مَسْجِدٌ",uz:"Masjid"},{ar:"مَكْتَبَةٌ",uz:"Kutubxona"},
+  ],
+  grammar:{
+    title:"Shaharda hayot — O'tgan va Hozirgi zamon aralash",
+    blocks:[
+      {
+        label:"Fe'llarni tanlash",
+        text:"O'tgan zamon: harakat tugab bo'lgan (kecha, o'tgan haftada)\nHozirgi zamon: harakat davom etayotgan yoki muntazam bajariladi",
+        examples:[
+          {ar:"يَسْكُنُ الناسُ فِي الْمَدِينَةِ",uz:"Odamlar shaharda yashaydilar (hozirgi)"},
+          {ar:"دَخَلَ الْمَرْكَزَ التِّجَارِيَّ أَمْسِ",uz:"Kecha savdo markaziga kirdi (o'tgan)"},
+          {ar:"أَنَا أَسْكُنُ فِي الْمَدِينَةِ",uz:"Men shaharda yashayapman (hozirgi, 1-sh)"},
+        ]
+      }
+    ]
+  },
+  quiz:[
+    {q:"\"Men shaharda yashamoqdaman\" arabcha?",opts:["أَنَا يَسْكُنُ","أَنَا أَسْكُنُ","سَكَنَ"],ans:1},
+    {q:"\"شَارِعٌ\" so'zining ma'nosi?",opts:["Bozor","Ko'cha","Mahalla"],ans:1},
+    {q:"O'tgan zamon shaklini tanlang:",opts:["يَمْشِي","يَسْكُنُ","مَشَى"],ans:2},
+    {q:"\"Ular ko'prikdan o'tdilar\" arabcha?",opts:["عَبَرُوا الْجِسْرَ","يَعْبُرُونَ الْجِسْرَ","عَبَرَ الْجِسْرَ"],ans:0},
+    {q:"\"مَكْتَبَةٌ\" so'zining ma'nosi?",opts:["Maktab","Kutubxona","Do'kon"],ans:1},
+  ]
+},
+{
+  id:20, title:"Yakuniy Takrorlash", titleAr:"الْمُرَاجَعَةُ الْأَخِيرَةُ", topic:"Barcha mavzular",
+  vocab:[
+    {ar:"السَّلَامُ عَلَيْكُمْ",uz:"Assalomu alaykum"},{ar:"وَعَلَيْكُمُ السَّلَامُ",uz:"Va alaykum assalom"},
+    {ar:"كَيْفَ حَالُكَ؟",uz:"Ahvolingiz qanday?"},{ar:"أَنَا بِخَيْرٍ",uz:"Men yaxshiman"},
+    {ar:"شُكْرًا",uz:"Rahmat"},{ar:"مَعَ السَّلَامَةِ",uz:"Xayr"},
+    {ar:"إِلَى اللِّقَاءِ",uz:"Ko'rishguncha"},{ar:"أَهْلًا وَسَهْلًا",uz:"Hush kelibsiz"},
+    {ar:"تَشَرَّفْنَا",uz:"Tanishganimdan xursandman"},{ar:"نَعَمْ — لَا",uz:"Ha — Yo'q"},
+  ],
+  grammar:{
+    title:"Takrorlash: Salomlashuv va dialog",
+    blocks:[
+      {
+        label:"Tanishuv dialogi",
+        text:"Bu kitobdagi barcha mavzularni o'zlashtirdingiz! Endi real suhbat qurishingiz mumkin.",
+        examples:[
+          {ar:"السَّلَامُ عَلَيْكُمْ — وَعَلَيْكُمُ السَّلَامُ",uz:"Assalomu alaykum — Va alaykum assalom"},
+          {ar:"مَا اسْمُكَ؟ — اسْمِي عُمَرُ",uz:"Isming nima? — Ismim Umar"},
+          {ar:"كَيْفَ حَالُكَ؟ — أَنَا بِخَيْرٍ",uz:"Ahvolingiz qanday? — Men yaxshiman"},
+          {ar:"مِنْ أَيْنَ أَنْتَ؟ — أَنَا مِنْ أُوزْبَكِسْتَانَ",uz:"Qayerdansan? — Men O'zbekistondanman"},
+        ]
+      }
+    ]
+  },
+  quiz:[
+    {q:"\"Ahvolingiz qanday?\" arabcha?",opts:["مَا اسْمُكَ؟","كَيْفَ حَالُكَ؟","مِنْ أَيْنَ أَنْتَ؟"],ans:1},
+    {q:"\"Men yaxshiman\" arabcha?",opts:["أَنَا بِخَيْرٍ","أَنَا طَالِبٌ","أَنَا مِنْ أُوزْبَكِسْتَانَ"],ans:0},
+    {q:"\"هُوَ يَكْتُبُ\" — Bu qaysi zamon?",opts:["O'tgan zamon","Hozirgi zamon","Kelasi zamon"],ans:1},
+    {q:"\"أَنَا كَتَبْتُ\" — Bu qaysi shaxs?",opts:["3-shaxs","2-shaxs","1-shaxs"],ans:2},
+    {q:"\"Ko'rishguncha\" arabcha?",opts:["شُكْرًا","أَهْلًا","إِلَى اللِّقَاءِ"],ans:2},
+  ]
+},
+];
+
+// ============================================================
+// PLAYER DATA
+// ============================================================
+let playerData = JSON.parse(localStorage.getItem('arabicGame')||'{"completed":[],"stars":{}}');
+let currentLevel = null;
+let currentPhase = 0;
+let flippedCount = 0;
+let quizIndex = 0;
+let quizScore = 0;
+let answered = false;
+
+function saveData(){localStorage.setItem('arabicGame',JSON.stringify(playerData))}
+
+// ============================================================
+// MAIN SCREEN
+// ============================================================
+function renderMain(){
+  const completed = playerData.completed.length;
+  const pct = Math.round(completed/20*100);
+  document.getElementById('mainProgressBar').style.width=pct+'%';
+  document.getElementById('mainProgressText').textContent=completed+' / 20 dars yakunlandi ('+pct+'%)';
+
+  const grid = document.getElementById('levelsGrid');
+  grid.innerHTML='';
+  LEVELS.forEach((lv,i)=>{
+    const isCompleted = playerData.completed.includes(lv.id);
+    const isLocked = !isCompleted && !canPlay(lv.id);
+    const isCurrent = canPlay(lv.id) && !isCompleted;
+    const stars = playerData.stars[lv.id]||0;
+    const starStr = isCompleted ? '★'.repeat(stars)+'☆'.repeat(3-stars) : '';
+    const div = document.createElement('div');
+    div.className='level-card'+(isLocked?' locked':isCompleted?' completed':isCurrent?' current':'');
+    div.innerHTML=`<div class="level-num">${lv.id}</div>
+      <div class="level-name">${lv.title}</div>
+      ${isCompleted?`<div class="level-stars" style="color:var(--gold)">${starStr}</div>`:''}
+      ${isLocked?`<div class="level-lock">🔒</div>`:''}`;
+    if(!isLocked) div.onclick=()=>startLevel(lv.id);
+    grid.appendChild(div);
+  });
+}
+
+function canPlay(id){
+  if(id===1) return true;
+  return playerData.completed.includes(id-1);
+}
+
+// ============================================================
+// LEVEL SCREEN
+// ============================================================
+function startLevel(id){
+  currentLevel = LEVELS.find(l=>l.id===id);
+  currentPhase = 0;
+  flippedCount = 0;
+  quizIndex = 0;
+  quizScore = 0;
+  answered = false;
+
+  document.getElementById('lvlTitle').textContent=`${currentLevel.id}. ${currentLevel.title}`;
+  document.getElementById('lvlTitleAr').textContent=currentLevel.titleAr;
+
+  showScreen('levelScreen');
+  showPhase(0);
+}
+
+function showPhase(n){
+  currentPhase = n;
+  const labels = ['📚 So\'zlar','📖 Grammatika','✏️ Mashq','🏆 Natija'];
+  document.getElementById('phaseLabelText').textContent = labels[n]||'';
+  ['pd1','pd2','pd3','pd4'].forEach((id,i)=>{
+    const el = document.getElementById(id);
+    el.className='phase-dot'+(i<n?' done':i===n?' active':'');
+  });
+  if(n===0) renderVocab();
+  else if(n===1) renderGrammar();
+  else if(n===2) renderQuiz();
+  else renderComplete();
+}
+
+// ============================================================
+// VOCABULARY
+// ============================================================
+function renderVocab(){
+  const lv = currentLevel;
+  flippedCount = 0;
+  let html=`<div class="phase-container animate-in">
+    <div class="phase-title">📚 Yangi so'zlar</div>
+    <div class="phase-subtitle">Kartani bosib o'zbekcha tarjimasini ko'ring!</div>
+    <div class="vocab-counter" id="vocabCounter">0 / ${lv.vocab.length} ko'rib chiqildi</div>
+    <div class="vocab-grid">`;
+  lv.vocab.forEach((w,i)=>{
+    html+=`<div class="vocab-card" id="vc${i}" onclick="flipCard(${i})">
+      <div class="vocab-card-inner">
+        <div class="vocab-card-front">
+          <div class="vocab-arabic">${w.ar}</div>
+          <div class="vocab-hint">Bosib tarjimani ko'ring</div>
+        </div>
+        <div class="vocab-card-back">
+          <div style="font-size:14px;color:rgba(44,24,16,0.6);margin-bottom:2px">🌙 ${w.ar}</div>
+          <div class="vocab-uzbek">${w.uz}</div>
+        </div>
+      </div>
+    </div>`;
+  });
+  html+=`</div>
+    <button class="btn-primary" id="vocabNextBtn" onclick="showPhase(1)" style="opacity:0.4;pointer-events:none">
+      Grammatikaga o'tish →
+    </button>
+  </div>`;
+  document.getElementById('phaseContent').innerHTML=html;
+}
+
+const flippedSet = new Set();
+function flipCard(i){
+  const card = document.getElementById('vc'+i);
+  card.classList.toggle('flipped');
+  if(!flippedSet.has(i)){
+    flippedSet.add(i);
+    flippedCount++;
+    document.getElementById('vocabCounter').textContent=flippedCount+' / '+currentLevel.vocab.length+' ko\'rib chiqildi';
+    if(flippedCount>=currentLevel.vocab.length){
+      const btn=document.getElementById('vocabNextBtn');
+      btn.style.opacity='1';btn.style.pointerEvents='auto';
+    }
+  }
+}
+
+// ============================================================
+// GRAMMAR
+// ============================================================
+function renderGrammar(){
+  const g = currentLevel.grammar;
+  let html=`<div class="phase-container animate-in">
+    <div class="phase-title">📖 Grammatika</div>
+    <div class="phase-subtitle">${currentLevel.topic}</div>`;
+
+  g.blocks.forEach(block=>{
+    html+=`<div class="grammar-card">
+      <div class="grammar-title">📌 ${block.label}</div>
+      <div class="grammar-rule"><div class="rule-text">${block.text.replace(/\n/g,'<br>')}</div></div>`;
+    if(block.examples && block.examples.length){
+      block.examples.forEach(ex=>{
+        html+=`<div class="grammar-example">
+          <div class="arabic-ex">${ex.ar}</div>
+          <div class="uzbek-ex">→ ${ex.uz}</div>
+        </div>`;
+      });
+    }
+    html+=`</div>`;
+  });
+
+  html+=`<button class="btn-primary" onclick="showPhase(2)" style="margin-top:8px">
+    Mashqga o'tish →
+  </button></div>`;
+  document.getElementById('phaseContent').innerHTML=html;
+}
+
+// ============================================================
+// QUIZ
+// ============================================================
+function renderQuiz(){
+  quizIndex=0; quizScore=0; answered=false;
+  renderQuestion();
+}
+
+function renderQuestion(){
+  if(quizIndex>=currentLevel.quiz.length){showPhase(3);return;}
+  const q = currentLevel.quiz[quizIndex];
+  const letters=['A','B','C'];
+  const pct=Math.round(quizScore/currentLevel.quiz.length*100);
+
+  let opts='';
+  q.opts.forEach((opt,i)=>{
+    opts+=`<button class="option-btn" id="opt${i}" onclick="answerQ(${i})">
+      <span class="option-letter">${letters[i]}</span>
+      <span class="arabic-sm" style="font-size:${/[؀-ۿ]/.test(opt)?'20px':'inherit'};direction:${/[؀-ۿ]/.test(opt)?'rtl':'ltr'}">${opt}</span>
+    </button>`;
+  });
+
+  let html=`<div class="phase-container animate-in">
+    <div class="quiz-progress">
+      <span class="quiz-counter">Savol ${quizIndex+1} / ${currentLevel.quiz.length}</span>
+      <div class="quiz-score-bar"><div class="quiz-score-fill" style="width:${pct}%"></div></div>
+      <span style="font-size:0.85rem;font-weight:700;color:var(--green)">${quizScore} to'g'ri</span>
+    </div>
+    <div class="question-card">
+      <div class="question-text">${q.q}</div>
+      <div class="options-list">${opts}</div>
+      <div id="feedbackBox"></div>
+    </div>
+    <div id="nextBtnWrap"></div>
+  </div>`;
+  document.getElementById('phaseContent').innerHTML=html;
+}
+
+function answerQ(chosen){
+  if(answered) return;
+  answered=true;
+  const q=currentLevel.quiz[quizIndex];
+  const isCorrect=(chosen===q.ans);
+  if(isCorrect) quizScore++;
+
+  document.querySelectorAll('.option-btn').forEach((btn,i)=>{
+    btn.classList.add('disabled');
+    if(i===q.ans) btn.classList.add('correct');
+    else if(i===chosen && !isCorrect) btn.classList.add('wrong');
+  });
+
+  const fb=document.getElementById('feedbackBox');
+  fb.className='feedback-box '+(isCorrect?'correct':'wrong');
+  fb.innerHTML=isCorrect?'✅ To\'g\'ri! Ajoyib!':'❌ Noto\'g\'ri. To\'g\'ri javob: <strong>'+q.opts[q.ans]+'</strong>';
+
+  const nw=document.getElementById('nextBtnWrap');
+  const isLast=quizIndex>=currentLevel.quiz.length-1;
+  nw.innerHTML=`<button class="btn-primary" style="margin-top:12px" onclick="nextQuestion()">${isLast?'Natijani ko\'rish 🏆':'Keyingi savol →'}</button>`;
+}
+
+function nextQuestion(){
+  quizIndex++;
+  answered=false;
+  renderQuestion();
+}
+
+// ============================================================
+// COMPLETE
+// ============================================================
+function renderComplete(){
+  const total=currentLevel.quiz.length;
+  const stars=quizScore>=total?3:quizScore>=total-1?2:quizScore>=Math.ceil(total*0.6)?1:0;
+  const passed=stars>0;
+
+  if(passed && !playerData.completed.includes(currentLevel.id)){
+    playerData.completed.push(currentLevel.id);
+    const existing=playerData.stars[currentLevel.id]||0;
+    if(stars>existing) playerData.stars[currentLevel.id]=stars;
+    saveData();
+  } else if(passed){
+    const existing=playerData.stars[currentLevel.id]||0;
+    if(stars>existing){playerData.stars[currentLevel.id]=stars;saveData();}
+  }
+
+  const nextLv = LEVELS.find(l=>l.id===currentLevel.id+1);
+  let html=`<div class="complete-screen animate-in">
+    <div style="font-size:3rem">${passed?'🎉':'😔'}</div>
+    <div class="complete-title">${passed?'Tabriklayman!':'Qayta urinib ko\'ring'}</div>
+    <div class="complete-score">Ball: <span>${quizScore}/${total}</span></div>
+    <div class="stars-display">`;
+  for(let i=1;i<=3;i++){
+    html+=`<span class="star-anim" style="opacity:${i<=stars?1:0.2};animation-delay:${(i-1)*0.2}s">${i<=stars?'⭐':'☆'}</span>`;
+  }
+  html+=`</div>`;
+
+  if(passed){
+    html+=`<div class="achievement-badge">
+      <div class="badge-title">🏅 ${currentLevel.title} — O'zlashtirildi!</div>
+      <div class="badge-sub">${currentLevel.titleAr}</div>
+    </div>`;
+  } else {
+    html+=`<div class="grammar-card" style="text-align:left">
+      <div class="grammar-title">💡 Maslahat</div>
+      <div class="rule-text">Grammatika qismini qayta o'qing va so'zlarni yaxshilab o'rganing.</div>
+    </div>`;
+  }
+
+  html+=`<div class="btn-group">`;
+  if(passed && nextLv){
+    html+=`<button class="btn-primary" onclick="startLevel(${nextLv.id})">Keyingi dars: ${nextLv.title} →</button>`;
+  }
+  if(!passed){
+    html+=`<button class="btn-primary" onclick="showPhase(2)">Qayta urinish 🔄</button>`;
+  }
+  html+=`<button class="btn-secondary" onclick="goMain()">Asosiy menyu</button>`;
+  if(passed){
+    html+=`<button class="btn-secondary" onclick="showPhase(0)">Darsni qayta o'rganish</button>`;
+  }
+  html+=`</div></div>`;
+  document.getElementById('phaseContent').innerHTML=html;
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function goMain(){
+  showScreen('mainScreen');
+  renderMain();
+}
+
+// ============================================================
+// INIT
+// ============================================================
+renderMain();
+</script>
+</body>
+</html>
